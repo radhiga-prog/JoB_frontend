@@ -46,12 +46,28 @@ export default function Navbar({ user, onLogout }) {
             ))}
             {user && (
               <>
-                <NavLink className="nav-link px-lg-3" onClick={closeMenu} to="/applications">
-                  My applications
-                </NavLink>
-                <NavLink className="nav-link px-lg-3" onClick={closeMenu} to="/profile">
-                  Profile
-                </NavLink>
+                {user.is_staff && (
+                  <NavLink
+                    className="nav-link px-lg-3"
+                    onClick={closeMenu}
+                    to="/admin/applicants">
+                      Applicants
+                  </NavLink>
+                )}
+
+                  <NavLink
+                    className="nav-link px-lg-3"
+                    onClick={closeMenu}
+                    to="/applications">
+                      My applications
+                  </NavLink>
+
+                  <NavLink
+                    className="nav-link px-lg-3"
+                    onClick={closeMenu}
+                    to="/profile">
+                    Profile
+                  </NavLink>
               </>
             )}
           </div>
