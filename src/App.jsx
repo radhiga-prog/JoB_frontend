@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
+import {BrowserRouter,Navigate,Route,Routes,useNavigate,} from 'react-router-dom';
 import Footer from './components/Footer.jsx';
 import Navbar from './components/Navbar.jsx';
 import Dashboard from './pages/Dashboard.jsx';
@@ -8,12 +8,23 @@ import JobDetails from './pages/JobDetails.jsx';
 import JobList from './pages/JobList.jsx';
 import Login from './pages/Login.jsx';
 import MyApplications from './pages/MyApplications.jsx';
+import Applicants from './pages/Applicants.jsx';
 import Profile from './pages/Profile.jsx';
 import Register from './pages/Register.jsx';
 import { clearSession, getStoredUser } from './services/api.js';
 
 function ProtectedRoute({ user, children }) {
   return user ? children : <Navigate replace to="/login" />;
+}
+
+function AdminProtectedRoute({ user, children }) {
+  if (!user) {
+    return <Navigate replace to="/login" />;
+  }
+
+  return user.is_staff
+    ? children
+    : <Navigate replace to="/" />;
 }
 
 function AppLayout() {
@@ -29,17 +40,59 @@ function AppLayout() {
   return (
     <div className="app-shell">
       <Navbar onLogout={handleLogout} user={user} />
+
       <Routes>
         <Route element={<Home />} path="/" />
         <Route element={<JobList />} path="/jobs" />
         <Route element={<JobDetails />} path="/jobs/:id" />
-        <Route element={<Login onLogin={setUser} />} path="/login" />
+        <Route
+          element={<Login onLogin={setUser} />}
+          path="/login"
+        />
         <Route element={<Register />} path="/register" />
-        <Route element={<ProtectedRoute user={user}><Dashboard user={user} /></ProtectedRoute>} path="/dashboard" />
-        <Route element={<ProtectedRoute user={user}><MyApplications /></ProtectedRoute>} path="/applications" />
-        <Route element={<ProtectedRoute user={user}><Profile /></ProtectedRoute>} path="/profile" />
-        <Route element={<Navigate replace to="/" />} path="*" />
+
+        <Route
+          element={
+            <ProtectedRoute user={user}>
+              <Dashboard user={user} />
+            </ProtectedRoute>
+          }
+          path="/dashboard"
+        />
+
+        <Route
+          element={
+            <ProtectedRoute user={user}>
+              <MyApplications />
+            </ProtectedRoute>
+          }
+          path="/applications"
+        />
+
+        <Route
+          element={
+            <ProtectedRoute user={user}>
+              <Profile />
+            </ProtectedRoute>
+          }
+          path="/profile"
+        />
+
+        <Route
+          element={
+            <AdminProtectedRoute user={user}>
+              <Applicants />
+            </AdminProtectedRoute>
+          }
+          path="/admin/applicants"
+        />
+
+        <Route
+          element={<Navigate replace to="/" />}
+          path="*"
+        />
       </Routes>
+
       <Footer />
     </div>
   );
