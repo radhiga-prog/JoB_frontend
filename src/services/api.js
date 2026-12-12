@@ -204,3 +204,10 @@ export async function markNotificationRead(id) {
   const { data } = await api.post(`/notifications/${id}/mark_read/`);
   return data;
 }
+
+
+export async function updateApplication(id, payload) {
+  const { data } = await api.patch(`/applications/${id}/`, payload);
+  return data;
+}
+

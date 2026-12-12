@@ -1,12 +1,27 @@
 
 import { useEffect, useMemo, useState } from 'react';
-import { getMyApplications, getListItems, getApiError } from '../services/api.js';
+import {
+  getMyApplications,
+  getListItems,
+  getApiError,
+  updateApplication,
+} from '../services/api.js';
+
+const STATUS_OPTIONS = [
+  'pending',
+  'reviewed',
+  'shortlisted',
+  'interview',
+  'accepted',
+  'rejected',
+];
 
 export default function Applicants() {
   const [applications, setApplications] = useState([]);
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [savingId, setSavingId] = useState(null);
 
   useEffect(() => {
     async function loadApplications() {
@@ -38,6 +53,27 @@ export default function Applicants() {
 
   const count = (status) =>
     applications.filter((item) => item.status === status).length;
+
+  async function handleStatusChange(id, newStatus) {
+    const previous = applications.find((item) => item.id === id);
+
+    if (!previous || previous.status === newStatus) return;
+
+    try {
+      setSavingId(id);
+      await updateApplication(id, { status: newStatus });
+
+      setApplications((current) =>
+        current.map((item) =>
+          item.id === id ? { ...item, status: newStatus } : item
+        )
+      );
+    } catch (err) {
+      alert(getApiError(err));
+    } finally {
+      setSavingId(null);
+    }
+  }
 
   if (loading) return <main className="page"><h2>Loading applicants...</h2></main>;
 
@@ -97,13 +133,22 @@ export default function Applicants() {
                 <td>{item.user?.email}</td>
                 <td>{item.job?.title}</td>
                 <td>{item.job?.company_name}</td>
+                <td>{new Date(item.created_at).toLocaleDateString()}</td>
                 <td>
-                  {new Date(item.created_at).toLocaleDateString()}
-                </td>
-                <td>
-                  <span className={`status ${item.status}`}>
-                    {item.status}
-                  </span>
+                  <select
+                    value={item.status}
+                    disabled={savingId === item.id}
+                    onChange={(event) =>
+                      handleStatusChange(item.id, event.target.value)
+                    }
+                  >
+                    {STATUS_OPTIONS.map((status) => (
+                      <option key={status} value={status}>
+                        {status.charAt(0).toUpperCase() + status.slice(1)}
+                      </option>
+                    ))}
+                  </select>
+                  {savingId === item.id && <small> Saving...</small>}
                 </td>
               </tr>
             ))}
