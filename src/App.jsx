@@ -1,7 +1,15 @@
 import { useState } from 'react';
-import {BrowserRouter,Navigate,Route,Routes,useNavigate,} from 'react-router-dom';
+import {
+  BrowserRouter,
+  Navigate,
+  Route,
+  Routes,
+  useNavigate,
+} from 'react-router-dom';
+
 import Footer from './components/Footer.jsx';
 import Navbar from './components/Navbar.jsx';
+
 import Dashboard from './pages/Dashboard.jsx';
 import Home from './pages/Home.jsx';
 import JobDetails from './pages/JobDetails.jsx';
@@ -11,6 +19,14 @@ import MyApplications from './pages/MyApplications.jsx';
 import Applicants from './pages/Applicants.jsx';
 import Profile from './pages/Profile.jsx';
 import Register from './pages/Register.jsx';
+
+import CompanyDashboard from './pages/company/CompanyDashboard.jsx';
+import PostJob from './pages/company/PostJob.jsx';
+import MyJobs from './pages/company/MyJobs.jsx';
+import EditJob from './pages/company/EditJob.jsx';
+import CompanyApplicants from './pages/company/CompanyApplicants.jsx';
+import Companies from './pages/company/companies.jsx';
+
 import { clearSession, getStoredUser } from './services/api.js';
 
 function ProtectedRoute({ user, children }) {
@@ -18,13 +34,8 @@ function ProtectedRoute({ user, children }) {
 }
 
 function AdminProtectedRoute({ user, children }) {
-  if (!user) {
-    return <Navigate replace to="/login" />;
-  }
-
-  return user.is_staff
-    ? children
-    : <Navigate replace to="/" />;
+  if (!user) return <Navigate replace to="/login" />;
+  return user.is_staff ? children : <Navigate replace to="/" />;
 }
 
 function AppLayout() {
@@ -39,58 +50,100 @@ function AppLayout() {
 
   return (
     <div className="app-shell">
-      <Navbar onLogout={handleLogout} user={user} />
+      <Navbar user={user} onLogout={handleLogout} />
 
       <Routes>
-        <Route element={<Home />} path="/" />
-        <Route element={<JobList />} path="/jobs" />
-        <Route element={<JobDetails />} path="/jobs/:id" />
-        <Route
-          element={<Login onLogin={setUser} />}
-          path="/login"
-        />
-        <Route element={<Register />} path="/register" />
+        <Route path="/" element={<Home />} />
+        <Route path="/jobs" element={<JobList />} />
+        <Route path="/jobs/:id" element={<JobDetails />} />
+
+        <Route path="/login" element={<Login onLogin={setUser} />} />
+        <Route path="/register" element={<Register />} />
 
         <Route
+          path="/dashboard"
           element={
             <ProtectedRoute user={user}>
               <Dashboard user={user} />
             </ProtectedRoute>
           }
-          path="/dashboard"
         />
 
         <Route
+          path="/applications"
           element={
             <ProtectedRoute user={user}>
               <MyApplications />
             </ProtectedRoute>
           }
-          path="/applications"
         />
 
         <Route
+          path="/profile"
           element={
             <ProtectedRoute user={user}>
               <Profile />
             </ProtectedRoute>
           }
-          path="/profile"
         />
 
         <Route
+          path="/admin/applicants"
           element={
             <AdminProtectedRoute user={user}>
               <Applicants />
             </AdminProtectedRoute>
           }
-          path="/admin/applicants"
         />
 
         <Route
-          element={<Navigate replace to="/" />}
-          path="*"
+          path="/company-dashboard"
+          element={
+            <ProtectedRoute user={user}>
+              <CompanyDashboard />
+            </ProtectedRoute>
+          }
         />
+
+        <Route
+          path="/company/post-job"
+          element={
+            <ProtectedRoute user={user}>
+              <PostJob />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/company/my-jobs"
+          element={
+            <ProtectedRoute user={user}>
+              <MyJobs />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/company/edit-job/:id"
+          element={
+            <ProtectedRoute user={user}>
+              <EditJob />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/company/applicants"
+          element={
+            <ProtectedRoute user={user}>
+              <CompanyApplicants />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route path="/companies" element={<Companies />} />
+
+        <Route path="*" element={<Navigate replace to="/" />} />
       </Routes>
 
       <Footer />
