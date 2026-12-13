@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import api, { getApiError } from '../services/api.js';
+import api, { getApiError } from '../../services/api.js';
 
 export default function CompanyDashboard() {
   const [activeTab, setActiveTab] = useState('dashboard');
