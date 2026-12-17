@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useNavigate, useLocation} from 'react-router-dom';
 
 import {
   getNotifications,
@@ -69,7 +69,7 @@ function NotificationBell({ isAdmin }) {
     }
 
     setShowNotifications(false);
-    navigate(isAdmin ? '/admin/applicants' : '/company/applicants');
+    navigate('/admin/applicants');
   }
 
   return (
@@ -146,24 +146,31 @@ function NotificationBell({ isAdmin }) {
   );
 }
 
+
 export default function Navbar({ user, onLogout }) {
   const [expanded, setExpanded] = useState(false);
+  const location = useLocation();
+
+  // Identify account type
+  const isAdmin =
+    user?.is_admin === true ||
+    user?.role === 'admin';
+
+  const isCompany =
+    !isAdmin && (
+      user?.is_company === true ||
+      user?.role === 'company' ||
+      user?.user_type === 'company' ||
+      user?.account_type === 'company' ||
+      Boolean(user?.company_profile)
+    );
+
+  const showAdminBell =
+    isAdmin && location.pathname.startsWith('/admin');
 
   function closeMenu() {
     setExpanded(false);
   }
-
-  // Identify account type
-  const isCompany =
-    user?.is_company === true ||
-    user?.role === 'company' ||
-    user?.user_type === 'company' ||
-    user?.account_type === 'company' ||
-    Boolean(user?.company_profile);
-
-  const isAdmin =
-    user?.is_staff === true ||
-    user?.is_superuser === true;
 
   const jobSeekerLinks = [
     { to: '/dashboard', label: 'Dashboard' },
@@ -180,10 +187,12 @@ export default function Navbar({ user, onLogout }) {
   ];
 
   const activeLinks = user
-    ? isCompany
+  ? isAdmin
+    ? []
+    : isCompany
       ? companyLinks
       : jobSeekerLinks
-    : [];
+  : [];
 
   return (
     <nav className="navbar navbar-expand-lg navbar-light bg-white border-bottom sticky-top">
@@ -272,24 +281,10 @@ export default function Navbar({ user, onLogout }) {
             )}
           </div>
 
-          {isCompany && (
-             <NavLink
-                to="/company-dashboard"
-                onClick={closeMenu}
-                className={({ isActive }) =>
-                `nav-link px-lg-3 ${
-                  isActive ? 'active fw-semibold text-primary' : ''
-                }`
-              }
-           >
-            Company Dashboard
-          </NavLink>
-        )}
-
           <div className="d-flex flex-column flex-lg-row align-items-lg-center gap-2 py-3 py-lg-0">
             {user ? (
               <>
-                {(isCompany || isAdmin) && <NotificationBell isAdmin={isAdmin} />}
+                {showAdminBell && <NotificationBell isAdmin={true} />}
 
                 <span className="navbar-text me-lg-2">
                   Hi, {user.username || user.email}

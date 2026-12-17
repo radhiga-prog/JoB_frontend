@@ -145,7 +145,7 @@ function AppLayout() {
 
         <Route path="*" element={<Navigate replace to="/" />} />
       </Routes>
-
+      
       <Footer />
     </div>
   );
