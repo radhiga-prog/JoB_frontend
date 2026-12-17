@@ -7,7 +7,7 @@ import {
   markNotificationRead,
 } from '../services/api';
 
-function NotificationBell() {
+function NotificationBell({ isAdmin }) {
   const [notifications, setNotifications] = useState([]);
   const [showNotifications, setShowNotifications] = useState(false);
   const [notificationError, setNotificationError] = useState('');
@@ -69,7 +69,7 @@ function NotificationBell() {
     }
 
     setShowNotifications(false);
-    navigate('/company/applicants');
+    navigate(isAdmin ? '/admin/applicants' : '/company/applicants');
   }
 
   return (
@@ -135,7 +135,7 @@ function NotificationBell() {
             type="button"
             onClick={() => {
               setShowNotifications(false);
-              navigate('/company/applicants');
+              navigate(isAdmin ? '/admin/applicants' : '/company/applicants');
             }}
           >
             View Applicants
@@ -289,7 +289,7 @@ export default function Navbar({ user, onLogout }) {
           <div className="d-flex flex-column flex-lg-row align-items-lg-center gap-2 py-3 py-lg-0">
             {user ? (
               <>
-                {(isCompany || isAdmin) && <NotificationBell />}
+                {(isCompany || isAdmin) && <NotificationBell isAdmin={isAdmin} />}
 
                 <span className="navbar-text me-lg-2">
                   Hi, {user.username || user.email}
