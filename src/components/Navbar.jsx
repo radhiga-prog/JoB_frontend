@@ -10,6 +10,7 @@ import {
 function NotificationBell() {
   const [notifications, setNotifications] = useState([]);
   const [showNotifications, setShowNotifications] = useState(false);
+  const [notificationError, setNotificationError] = useState('');
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -21,9 +22,18 @@ function NotificationBell() {
 
         if (active) {
           setNotifications(getListItems(response));
+          setNotificationError('');
         }
       } catch (error) {
         console.error('Notification loading failed:', error);
+
+        if (active) {
+          setNotificationError(
+            error.response?.data?.detail ||
+            error.message ||
+            'Unable to load notifications.'
+          );
+        }
       }
     }
 
@@ -55,11 +65,11 @@ function NotificationBell() {
         );
       }
     } catch (error) {
-      console.error('Could not mark notification as read:', error);
+      console.error('Mark notification read failed:', error);
     }
 
     setShowNotifications(false);
-    navigate('/admin/applicants');
+    navigate('/company/applicants');
   }
 
   return (
@@ -67,8 +77,8 @@ function NotificationBell() {
       <button
         className="btn btn-light position-relative"
         type="button"
-        onClick={() => setShowNotifications(!showNotifications)}
         aria-label="Notifications"
+        onClick={() => setShowNotifications(!showNotifications)}
       >
         <i className="bi bi-bell fs-5" />
 
@@ -91,8 +101,14 @@ function NotificationBell() {
         >
           <h6 className="fw-bold mb-3">Notifications</h6>
 
-          {notifications.length === 0 ? (
-            <p className="text-muted small mb-0">
+          {notificationError && (
+            <p className="text-danger small">
+              {notificationError}
+            </p>
+          )}
+
+          {notifications.length === 0 && !notificationError ? (
+            <p className="text-muted small">
               No notifications yet.
             </p>
           ) : (
@@ -100,37 +116,30 @@ function NotificationBell() {
               <button
                 key={notification.id}
                 type="button"
-                className={`d-block w-100 text-start border-0 rounded p-2 mb-2 ${
-                  notification.is_read
-                    ? 'bg-light'
-                    : 'bg-primary-subtle'
-                }`}
+                className="d-block w-100 text-start border-0 rounded p-2 mb-2 bg-light"
                 onClick={() => openNotification(notification)}
               >
                 <div className="small fw-semibold">
                   {notification.message}
                 </div>
 
-                <small className="text-muted">
-                  {new Date(notification.created_at).toLocaleString()}
-                </small>
-
                 {!notification.is_read && (
-                  <span className="badge bg-primary ms-2">
-                    New
-                  </span>
+                  <span className="badge bg-primary">New</span>
                 )}
               </button>
             ))
           )}
 
-          <Link
-            to="/admin/applicants"
+          <button
             className="btn btn-outline-primary btn-sm w-100 mt-2"
-            onClick={() => setShowNotifications(false)}
+            type="button"
+            onClick={() => {
+              setShowNotifications(false);
+              navigate('/company/applicants');
+            }}
           >
             View Applicants
-          </Link>
+          </button>
         </div>
       )}
     </div>
@@ -146,13 +155,15 @@ export default function Navbar({ user, onLogout }) {
 
   // Identify account type
   const isCompany =
-  user?.is_company === true ||
-  user?.role === 'company' ||
-  user?.user_type === 'company' ||
-  user?.account_type === 'company' ||
-  Boolean(user?.company_profile);
+    user?.is_company === true ||
+    user?.role === 'company' ||
+    user?.user_type === 'company' ||
+    user?.account_type === 'company' ||
+    Boolean(user?.company_profile);
 
-  const isAdmin = user?.is_superuser === true;
+  const isAdmin =
+    user?.is_staff === true ||
+    user?.is_superuser === true;
 
   const jobSeekerLinks = [
     { to: '/dashboard', label: 'Dashboard' },
@@ -177,7 +188,6 @@ export default function Navbar({ user, onLogout }) {
   return (
     <nav className="navbar navbar-expand-lg navbar-light bg-white border-bottom sticky-top">
       <div className="container">
-
         <Link
           className="navbar-brand fw-bold text-primary d-flex align-items-center gap-2"
           to="/"
@@ -206,9 +216,7 @@ export default function Navbar({ user, onLogout }) {
           }`}
           id="jobconnect-navbar"
         >
-
           <div className="navbar-nav mx-auto gap-lg-2">
-
             <NavLink
               to="/"
               end
@@ -253,16 +261,32 @@ export default function Navbar({ user, onLogout }) {
               <NavLink
                 to="/admin/applicants"
                 onClick={closeMenu}
-                className="nav-link px-lg-3"
+                className={({ isActive }) =>
+                  `nav-link px-lg-3 ${
+                    isActive ? 'active fw-semibold text-primary' : ''
+                  }`
+                }
               >
                 Admin Applicants
               </NavLink>
             )}
-
           </div>
 
-          <div className="d-flex flex-column flex-lg-row align-items-lg-center gap-2 py-3 py-lg-0">
+          {isCompany && (
+             <NavLink
+                to="/company-dashboard"
+                onClick={closeMenu}
+                className={({ isActive }) =>
+                `nav-link px-lg-3 ${
+                  isActive ? 'active fw-semibold text-primary' : ''
+                }`
+              }
+           >
+            Company Dashboard
+          </NavLink>
+        )}
 
+          <div className="d-flex flex-column flex-lg-row align-items-lg-center gap-2 py-3 py-lg-0">
             {user ? (
               <>
                 {(isCompany || isAdmin) && <NotificationBell />}
@@ -301,7 +325,6 @@ export default function Navbar({ user, onLogout }) {
                 </Link>
               </>
             )}
-
           </div>
         </div>
       </div>
