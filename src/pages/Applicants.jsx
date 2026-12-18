@@ -1,3 +1,4 @@
+
 import { useEffect, useMemo, useState } from 'react';
 import {
   getApplications,
@@ -51,7 +52,9 @@ export default function Applicants() {
   }, [applications, search]);
 
   const count = (status) =>
-    applications.filter((item) => item.status === status).length;
+    applications.filter(
+      (item) => item.status?.toLowerCase() === status.toLowerCase()
+    ).length;
 
   async function handleStatusChange(id, newStatus) {
     const previous = applications.find((item) => item.id === id);
@@ -74,91 +77,147 @@ export default function Applicants() {
     }
   }
 
-  if (loading) return <main className="page"><h2>Loading applicants...</h2></main>;
-
-  if (error) {
-    return <main className="page"><h2>Could not load applicants</h2><p>{error}</p></main>;
+  if (loading) {
+    return (
+      <main className="jc-appdash-loading">
+        <div className="jc-appdash-spinner"></div>
+        <p>Loading applicants...</p>
+      </main>
+    );
   }
 
+  if (error) {
+    return (
+      <main className="container jc-appdash-page py-5">
+        <div className="jc-appdash-error">
+          <h3>Could not load applicants</h3>
+          <p>{error}</p>
+        </div>
+      </main>
+    );
+  }
+
+  const stats = [
+    { label: 'Total Applications', value: applications.length, icon: '▤' },
+    { label: 'Pending', value: count('pending'), icon: '◷' },
+    { label: 'Reviewed', value: count('reviewed'), icon: '✓' },
+    { label: 'Shortlisted', value: count('shortlisted'), icon: '★' },
+    { label: 'Interview', value: count('interview'), icon: '▣' },
+    { label: 'Accepted', value: count('accepted'), icon: '✓' },
+    { label: 'Rejected', value: count('rejected'), icon: '×' },
+  ];
+
   return (
-    <main className="page">
-      <h1>Applicants Dashboard</h1>
-      <p>Manage and view job applications from users.</p>
-
-      <div className="dashboard-grid">
-        <div className="stat-card">
-          <h3>Total Applications</h3>
-          <h2>{applications.length}</h2>
-        </div>
-        <div className="stat-card">
-          <h3>Pending</h3>
-          <h2>{count('pending')}</h2>
-        </div>
-        <div className="stat-card">
-          <h3>Shortlisted</h3>
-          <h2>{count('shortlisted')}</h2>
-        </div>
-        <div className="stat-card">
-          <h3>Rejected</h3>
-          <h2>{count('rejected')}</h2>
-        </div>
+    <main className="container jc-appdash-page py-5">
+      <div className="jc-appdash-header">
+        <span className="jc-appdash-eyebrow">ADMINISTRATION</span>
+        <h1>Applicants Dashboard</h1>
+        <p>Manage applications and track candidate progress.</p>
       </div>
 
-      <h2>All Applicants</h2>
+      <div className="jc-appdash-stats">
+        {stats.map((stat) => (
+          <div className="jc-appdash-stat" key={stat.label}>
+            <div className="jc-appdash-stat-icon">{stat.icon}</div>
+            <div>
+              <p>{stat.label}</p>
+              <h3>{stat.value}</h3>
+            </div>
+          </div>
+        ))}
+      </div>
 
-      <input
-        type="search"
-        placeholder="Search by name, email or job..."
-        value={search}
-        onChange={(event) => setSearch(event.target.value)}
-      />
+      <section className="jc-appdash-table-card">
+        <div className="jc-appdash-table-header">
+          <div>
+            <h3>All Applicants</h3>
+            <p>Review candidates and update application status.</p>
+          </div>
 
-      <div className="table-responsive">
-        <table>
-          <thead>
-            <tr>
-              <th>Applicant</th>
-              <th>Email</th>
-              <th>Job Title</th>
-              <th>Company</th>
-              <th>Applied Date</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filtered.map((item) => (
-              <tr key={item.id}>
-                <td>{item.user?.username}</td>
-                <td>{item.user?.email}</td>
-                <td>{item.job?.title}</td>
-                <td>{item.job?.company_name}</td>
-                <td>{new Date(item.created_at).toLocaleDateString()}</td>
-                <td>
-                  <select
-                    value={item.status}
-                    disabled={savingId === item.id}
-                    onChange={(event) =>
-                      handleStatusChange(item.id, event.target.value)
-                    }
-                  >
-                    {STATUS_OPTIONS.map((status) => (
-                      <option key={status} value={status}>
-                        {status.charAt(0).toUpperCase() + status.slice(1)}
-                      </option>
-                    ))}
-                  </select>
-                  {savingId === item.id && <small> Saving...</small>}
-                </td>
-              </tr>
-            ))}
-            {filtered.length === 0 && (
+          <div className="jc-appdash-search">
+            <span>⌕</span>
+            <input
+              type="search"
+              placeholder="Search name, email or job..."
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+            />
+          </div>
+        </div>
+
+        <div className="table-responsive">
+          <table className="jc-appdash-table">
+            <thead>
               <tr>
-                <td colSpan="6">No applications found.</td>
+                <th>Applicant</th>
+                <th>Email</th>
+                <th>Job Title</th>
+                <th>Company</th>
+                <th>Applied Date</th>
+                <th>Status</th>
               </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+
+            <tbody>
+              {filtered.map((item) => (
+                <tr key={item.id}>
+                  <td>
+                    <div className="jc-appdash-person">
+                      <span className="jc-appdash-avatar">
+                        {item.user?.username?.charAt(0)?.toUpperCase() || 'U'}
+                      </span>
+                      <strong>{item.user?.username || 'Unknown'}</strong>
+                    </div>
+                  </td>
+
+                  <td>{item.user?.email || '—'}</td>
+                  <td>{item.job?.title || '—'}</td>
+                  <td>{item.job?.company_name || '—'}</td>
+
+                  <td>
+                    {item.created_at
+                      ? new Date(item.created_at).toLocaleDateString()
+                      : '—'}
+                  </td>
+
+                  <td>
+                    <select
+                      className={`jc-appdash-status status-${item.status?.toLowerCase()}`}
+                      value={item.status}
+                      disabled={savingId === item.id}
+                      onChange={(event) =>
+                        handleStatusChange(item.id, event.target.value)
+                      }
+                    >
+                      {STATUS_OPTIONS.map((status) => (
+                        <option key={status} value={status}>
+                          {status.charAt(0).toUpperCase() + status.slice(1)}
+                        </option>
+                      ))}
+                    </select>
+
+                    {savingId === item.id && (
+                      <small className="jc-appdash-saving">Saving...</small>
+                    )}
+                  </td>
+                </tr>
+              ))}
+
+              {filtered.length === 0 && (
+                <tr>
+                  <td colSpan="6" className="jc-appdash-empty">
+                    No applications found.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="jc-appdash-table-footer">
+          Showing {filtered.length} of {applications.length} applications
+        </div>
+      </section>
     </main>
   );
 }

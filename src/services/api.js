@@ -187,7 +187,9 @@ export async function getMyApplications() {
 
 // Admin applications
 export async function getApplications() {
-  const { data } = await api.get('/applications/');
+  const { data } = await api.get('/applications/', {
+    params: { limit: 100 },
+  });
   return data;
 }
 

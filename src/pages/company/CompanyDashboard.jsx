@@ -1,10 +1,10 @@
+
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import api, { getApiError } from '../../services/api.js';
 
 export default function CompanyDashboard() {
   const [activeTab, setActiveTab] = useState('dashboard');
-
   const [company, setCompany] = useState({
     company_name: '',
     description: '',
@@ -17,17 +17,16 @@ export default function CompanyDashboard() {
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [loaded, setLoaded] = useState(false);
-
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
 
   const menuItems = [
-    { id: 'dashboard', label: 'Dashboard' },
-    { id: 'jobs', label: 'Job Dashboard' },
-    { id: 'post', label: 'Post Job' },
-    { id: 'myjobs', label: 'My Jobs' },
-    { id: 'applicants', label: 'Applicants' },
-    { id: 'profile', label: 'Company Profile' },
+    { id: 'dashboard', label: 'Overview', icon: '⌂' },
+    { id: 'jobs', label: 'Job Dashboard', icon: '▤' },
+    { id: 'post', label: 'Post Job', icon: '+' },
+    { id: 'myjobs', label: 'My Jobs', icon: '▣' },
+    { id: 'applicants', label: 'Applicants', icon: '♙' },
+    { id: 'profile', label: 'Company Profile', icon: '◉' },
   ];
 
   async function loadCompanyProfile() {
@@ -36,10 +35,7 @@ export default function CompanyDashboard() {
     setMessage('');
 
     try {
-      const { data } = await api.get(
-        '/accounts/company/profile/'
-      );
-
+      const { data } = await api.get('/accounts/company/profile/');
       setCompany({
         company_name: data.company_name || '',
         description: data.description || '',
@@ -47,7 +43,6 @@ export default function CompanyDashboard() {
         location: data.location || '',
         is_approved: data.is_approved || false,
       });
-
       setLoaded(true);
       setEditing(false);
     } catch (err) {
@@ -70,11 +65,7 @@ export default function CompanyDashboard() {
 
   function handleChange(event) {
     const { name, value } = event.target;
-
-    setCompany((previous) => ({
-      ...previous,
-      [name]: value,
-    }));
+    setCompany((previous) => ({ ...previous, [name]: value }));
   }
 
   async function handleSave(event) {
@@ -120,297 +111,274 @@ export default function CompanyDashboard() {
     }
   }
 
+  const activeItem = menuItems.find((item) => item.id === activeTab);
+
   return (
-    <div className="container py-4">
+    <main className="jc-company-page">
+      <div className="container py-4 py-lg-5">
 
-      <h2>Company Dashboard</h2>
-      <p>Welcome to your company dashboard!</p>
-
-      {/* Navigation */}
-      <div className="d-flex flex-wrap gap-2 border-bottom pb-3 mb-4">
-        {menuItems.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            className={`btn ${
-              activeTab === item.id
-                ? 'btn-primary'
-                : 'btn-outline-primary'
-            }`}
-            onClick={() => handleTabChange(item.id)}
-          >
-            {item.label}
-          </button>
-        ))}
-      </div>
-
-      {/* Dashboard */}
-      {activeTab === 'dashboard' && (
-        <div>
-          <h4>Dashboard Overview</h4>
-
-          <div className="row g-3 mt-2">
-
-            <div className="col-md-4">
-              <div className="card p-3 shadow-sm h-100">
-                <h5>Job Management</h5>
-                <p>Manage your job opportunities.</p>
-                <button
-                  className="btn btn-primary"
-                  onClick={() => handleTabChange('jobs')}
-                >
-                  View Jobs
-                </button>
-              </div>
-            </div>
-
-            <div className="col-md-4">
-              <div className="card p-3 shadow-sm h-100">
-                <h5>Applicants</h5>
-                <p>Manage applications received.</p>
-                <button
-                  className="btn btn-primary"
-                  onClick={() => handleTabChange('applicants')}
-                >
-                  View Applicants
-                </button>
-              </div>
-            </div>
-
-            <div className="col-md-4">
-              <div className="card p-3 shadow-sm h-100">
-                <h5>Company Profile</h5>
-                <p>Update your company information.</p>
-                <button
-                  className="btn btn-primary"
-                  onClick={() => handleTabChange('profile')}
-                >
-                  View Profile
-                </button>
-              </div>
-            </div>
-
+        <section className="jc-company-hero mb-4">
+          <div>
+            <span className="jc-company-eyebrow">EMPLOYER WORKSPACE</span>
+            <h1>Company Dashboard</h1>
+            <p>Manage your hiring activities and company information.</p>
           </div>
-        </div>
-      )}
+          <div className="jc-company-hero-icon">⌂</div>
+        </section>
 
-      {/* Job Dashboard */}
-      {activeTab === 'jobs' && (
-        <div>
-          <h4>Job Dashboard</h4>
-          <p>Manage all your job opportunities.</p>
+        <div className="jc-company-layout">
+          <aside className="jc-company-sidebar">
+            <div className="jc-company-sidebar-title">WORKSPACE</div>
 
-          <Link
-            to="/company/my-jobs"
-            className="btn btn-primary me-2"
-          >
-            My Jobs
-          </Link>
-
-          <Link
-            to="/company/post-job"
-            className="btn btn-success"
-          >
-            Post New Job
-          </Link>
-        </div>
-      )}
-
-      {/* Post Job */}
-      {activeTab === 'post' && (
-        <div>
-          <h4>Post New Job</h4>
-          <p>Create a new job opportunity.</p>
-
-          <Link
-            to="/company/post-job"
-            className="btn btn-primary"
-          >
-            Open Post Job Form
-          </Link>
-        </div>
-      )}
-
-      {/* My Jobs */}
-      {activeTab === 'myjobs' && (
-        <div>
-          <h4>My Jobs</h4>
-          <p>View and manage your posted jobs.</p>
-
-          <Link
-            to="/company/my-jobs"
-            className="btn btn-primary"
-          >
-            Manage Jobs
-          </Link>
-        </div>
-      )}
-
-      {/* Applicants */}
-      {activeTab === 'applicants' && (
-        <div>
-          <h4>Applicants</h4>
-          <p>View applications received for your jobs.</p>
-
-          <Link
-            to="/company/applicants"
-            className="btn btn-primary"
-          >
-            View Applicants
-          </Link>
-        </div>
-      )}
-
-      {/* Company Profile */}
-      {activeTab === 'profile' && (
-        <div>
-          <div className="d-flex justify-content-between align-items-center mb-3">
-            <h4>Company Profile</h4>
-
-            {!editing && loaded && (
+            {menuItems.map((item) => (
               <button
-                className="btn btn-primary"
-                onClick={() => {
-                  setEditing(true);
-                  setMessage('');
-                  setError('');
-                }}
+                key={item.id}
+                type="button"
+                className={`jc-company-menu ${
+                  activeTab === item.id ? 'active' : ''
+                }`}
+                onClick={() => handleTabChange(item.id)}
               >
-                Edit Profile
+                <span className="jc-company-menu-icon">{item.icon}</span>
+                {item.label}
+                {activeTab === item.id && (
+                  <span className="jc-company-menu-arrow">›</span>
+                )}
               </button>
+            ))}
+
+            <div className="jc-company-sidebar-note">
+              <span>✦</span>
+              <strong>Build your team</strong>
+              <p>Find the right people for your company.</p>
+            </div>
+          </aside>
+
+          <section className="jc-company-content">
+            <div className="jc-company-section-heading">
+              <div>
+                <span className="jc-company-eyebrow">YOUR WORKSPACE</span>
+                <h2>{activeItem?.label}</h2>
+              </div>
+              <span className="jc-company-status">
+                {company.is_approved ? '✓ Approved' : '● Employer Portal'}
+              </span>
+            </div>
+
+            {activeTab === 'dashboard' && (
+              <div>
+                <div className="jc-company-welcome">
+                  <div>
+                    <h3>Welcome to your workspace!</h3>
+                    <p>Everything you need to manage your hiring process is here.</p>
+                  </div>
+                  <span>✦</span>
+                </div>
+
+                <div className="jc-company-card-grid">
+                  <article className="jc-company-action-card">
+                    <span className="jc-company-card-icon">▤</span>
+                    <h3>Job Management</h3>
+                    <p>Manage and review your job opportunities.</p>
+                    <button onClick={() => handleTabChange('jobs')}>
+                      View Jobs <span>→</span>
+                    </button>
+                  </article>
+
+                  <article className="jc-company-action-card">
+                    <span className="jc-company-card-icon purple">♙</span>
+                    <h3>Applicants</h3>
+                    <p>View applications received for your jobs.</p>
+                    <button onClick={() => handleTabChange('applicants')}>
+                      View Applicants <span>→</span>
+                    </button>
+                  </article>
+
+                  <article className="jc-company-action-card">
+                    <span className="jc-company-card-icon">◉</span>
+                    <h3>Company Profile</h3>
+                    <p>Keep your company information up to date.</p>
+                    <button onClick={() => handleTabChange('profile')}>
+                      View Profile <span>→</span>
+                    </button>
+                  </article>
+                </div>
+              </div>
             )}
-          </div>
 
-          {loading && (
-            <p>Loading company profile...</p>
-          )}
+            {activeTab === 'jobs' && (
+              <div className="jc-company-panel">
+                <span className="jc-company-panel-icon">▤</span>
+                <h3>Manage Job Opportunities</h3>
+                <p>View your existing job posts or create a new opportunity.</p>
+                <div className="jc-company-actions">
+                  <Link to="/company/my-jobs" className="jc-company-primary-btn">
+                    My Jobs →
+                  </Link>
+                  <Link to="/company/post-job" className="jc-company-secondary-btn">
+                    + Post New Job
+                  </Link>
+                </div>
+              </div>
+            )}
 
-          {error && (
-            <div className="alert alert-danger">
-              {error}
-            </div>
-          )}
+            {activeTab === 'post' && (
+              <div className="jc-company-panel">
+                <span className="jc-company-panel-icon">＋</span>
+                <h3>Create a Job Opportunity</h3>
+                <p>Publish a new opening and connect with potential candidates.</p>
+                <Link to="/company/post-job" className="jc-company-primary-btn">
+                  Open Post Job Form →
+                </Link>
+              </div>
+            )}
 
-          {message && (
-            <div className="alert alert-success">
-              {message}
-            </div>
-          )}
+            {activeTab === 'myjobs' && (
+              <div className="jc-company-panel">
+                <span className="jc-company-panel-icon">▣</span>
+                <h3>Your Posted Jobs</h3>
+                <p>Review and manage the job opportunities posted by your company.</p>
+                <Link to="/company/my-jobs" className="jc-company-primary-btn">
+                  Manage Jobs →
+                </Link>
+              </div>
+            )}
 
-          {!loading && loaded && (
-            <div className="card p-4 shadow-sm">
+            {activeTab === 'applicants' && (
+              <div className="jc-company-panel">
+                <span className="jc-company-panel-icon">♙</span>
+                <h3>Applicant Management</h3>
+                <p>Review applications and manage candidates for your jobs.</p>
+                <Link to="/company/applicants" className="jc-company-primary-btn">
+                  View Applicants →
+                </Link>
+              </div>
+            )}
 
-              {editing ? (
-                <form onSubmit={handleSave}>
-
-                  <div className="mb-3">
-                    <label className="form-label">
-                      Company Name
-                    </label>
-
-                    <input
-                      className="form-control"
-                      name="company_name"
-                      value={company.company_name}
-                      onChange={handleChange}
-                      required
-                    />
+            {activeTab === 'profile' && (
+              <div className="jc-company-profile">
+                <div className="jc-company-profile-heading">
+                  <div>
+                    <h3>Company Information</h3>
+                    <p>Manage your public company details.</p>
                   </div>
 
-                  <div className="mb-3">
-                    <label className="form-label">
-                      Description
-                    </label>
+                  {!editing && loaded && (
+                    <button
+                      className="jc-company-secondary-btn"
+                      onClick={() => {
+                        setEditing(true);
+                        setMessage('');
+                        setError('');
+                      }}
+                    >
+                      ✎ Edit Profile
+                    </button>
+                  )}
+                </div>
 
-                    <textarea
-                      className="form-control"
-                      name="description"
-                      rows="4"
-                      value={company.description}
-                      onChange={handleChange}
-                    />
+                {loading && <p className="jc-company-feedback">Loading company profile...</p>}
+
+                {error && <div className="jc-company-alert error">{error}</div>}
+                {message && <div className="jc-company-alert success">{message}</div>}
+
+                {!loading && loaded && (
+                  <div className="jc-company-profile-body">
+                    {editing ? (
+                      <form onSubmit={handleSave}>
+                        <div className="jc-company-form-grid">
+                          <div className="jc-company-field full">
+                            <label>Company Name</label>
+                            <input
+                              name="company_name"
+                              value={company.company_name}
+                              onChange={handleChange}
+                              required
+                            />
+                          </div>
+
+                          <div className="jc-company-field full">
+                            <label>Description</label>
+                            <textarea
+                              name="description"
+                              rows="4"
+                              value={company.description}
+                              onChange={handleChange}
+                            />
+                          </div>
+
+                          <div className="jc-company-field">
+                            <label>Website</label>
+                            <input
+                              type="url"
+                              name="website"
+                              value={company.website}
+                              onChange={handleChange}
+                              placeholder="https://example.com"
+                            />
+                          </div>
+
+                          <div className="jc-company-field">
+                            <label>Location</label>
+                            <input
+                              name="location"
+                              value={company.location}
+                              onChange={handleChange}
+                            />
+                          </div>
+                        </div>
+
+                        <div className="jc-company-actions mt-4">
+                          <button
+                            className="jc-company-primary-btn"
+                            type="submit"
+                            disabled={saving}
+                          >
+                            {saving ? 'Saving...' : 'Save Changes'}
+                          </button>
+                          <button
+                            className="jc-company-secondary-btn"
+                            type="button"
+                            disabled={saving}
+                            onClick={loadCompanyProfile}
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      </form>
+                    ) : (
+                      <>
+                        <div className="jc-company-info-row">
+                          <span>Company Name</span>
+                          <strong>{company.company_name || '-'}</strong>
+                        </div>
+                        <div className="jc-company-info-row">
+                          <span>Description</span>
+                          <strong>{company.description || '-'}</strong>
+                        </div>
+                        <div className="jc-company-info-row">
+                          <span>Website</span>
+                          <strong>{company.website || '-'}</strong>
+                        </div>
+                        <div className="jc-company-info-row">
+                          <span>Location</span>
+                          <strong>{company.location || '-'}</strong>
+                        </div>
+                        <div className="jc-company-info-row">
+                          <span>Approval Status</span>
+                          <strong className={company.is_approved ? 'approved' : 'pending'}>
+                            {company.is_approved ? 'Approved' : 'Pending'}
+                          </strong>
+                        </div>
+                      </>
+                    )}
                   </div>
-
-                  <div className="mb-3">
-                    <label className="form-label">
-                      Website
-                    </label>
-
-                    <input
-                      className="form-control"
-                      type="url"
-                      name="website"
-                      value={company.website}
-                      onChange={handleChange}
-                      placeholder="https://example.com"
-                    />
-                  </div>
-
-                  <div className="mb-3">
-                    <label className="form-label">
-                      Location
-                    </label>
-
-                    <input
-                      className="form-control"
-                      name="location"
-                      value={company.location}
-                      onChange={handleChange}
-                    />
-                  </div>
-
-                  <button
-                    className="btn btn-success me-2"
-                    type="submit"
-                    disabled={saving}
-                  >
-                    {saving ? 'Saving...' : 'Save Changes'}
-                  </button>
-
-                  <button
-                    className="btn btn-secondary"
-                    type="button"
-                    disabled={saving}
-                    onClick={loadCompanyProfile}
-                  >
-                    Cancel
-                  </button>
-
-                </form>
-              ) : (
-                <>
-                  <p>
-                    <strong>Company Name:</strong>{' '}
-                    {company.company_name || '-'}
-                  </p>
-
-                  <p>
-                    <strong>Description:</strong>{' '}
-                    {company.description || '-'}
-                  </p>
-
-                  <p>
-                    <strong>Website:</strong>{' '}
-                    {company.website || '-'}
-                  </p>
-
-                  <p>
-                    <strong>Location:</strong>{' '}
-                    {company.location || '-'}
-                  </p>
-
-                  <p>
-                    <strong>Approval Status:</strong>{' '}
-                    {company.is_approved ? 'Approved' : 'Pending'}
-                  </p>
-                </>
-              )}
-
-            </div>
-          )}
+                )}
+              </div>
+            )}
+          </section>
         </div>
-      )}
-
-    </div>
+      </div>
+    </main>
   );
 }

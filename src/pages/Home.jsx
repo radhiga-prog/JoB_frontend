@@ -27,103 +27,162 @@ export default function Home() {
   }
 
   return (
-    <main>
-        <section className="hero-section">
-          <div className="container py-5 py-lg-6">
-            <div className="row align-items-center g-5">
-              <div className="col-lg-7">
-                <span className="eyebrow"><i className="bi bi-stars me-2" />Your next chapter starts here</span>
-                <h1 className="hero-title mt-3">Find work that moves <span>you forward.</span></h1>
-                <p className="hero-copy mt-3">
-                  Explore meaningful opportunities from teams that value your talent. Your next great role is closer than you think.
-                </p>
-                <form className="search-panel mt-4" onSubmit={searchJobs}>
-                  <label className="search-field">
-                    <i className="bi bi-search" />
-                    <span className="visually-hidden">Job title or keyword</span>
-                    <input
-                      onChange={(event) => setTitle(event.target.value)}
-                      placeholder="Job title or keyword"
-                      value={title}
-                    />
-                  </label>
-                  <label className="search-field">
-                    <i className="bi bi-geo-alt" />
-                    <span className="visually-hidden">Location</span>
-                    <input
-                      onChange={(event) => setLocation(event.target.value)}
-                      placeholder="City or location"
-                      value={location}
-                    />
-                  </label>
-                  <button className="btn btn-primary btn-lg search-button" type="submit">
-                    Search jobs
-                  </button>
-                </form>
-                <p className="hero-footnote mt-3 mb-0">
-                  <i className="bi bi-shield-check me-1" />A thoughtful search for your next opportunity.
-                </p>
+    <main className="jc-home">
+      <section className="jc-home-hero">
+        <div className="container">
+          <div className="row align-items-center g-5">
+            <div className="col-lg-7">
+              <div className="jc-home-badge">
+                <i className="bi bi-stars" /> Your future starts here
               </div>
-              <div className="col-lg-5">
-                <div className="hero-illustration">
-                  <div className="hero-orbit orbit-one" />
-                  <div className="hero-orbit orbit-two" />
-                  <div className="hero-center-icon"><i className="bi bi-briefcase" /></div>
-                  <div className="floating-note note-top"><i className="bi bi-check-circle-fill text-success me-2" />New opportunities</div>
-                  <div className="floating-note note-bottom"><i className="bi bi-graph-up-arrow text-primary me-2" />Grow your career</div>
-                  <span className="sparkle sparkle-one"><i className="bi bi-stars" /></span>
-                  <span className="sparkle sparkle-two"><i className="bi bi-plus-lg" /></span>
+
+              <h1 className="jc-home-title">
+                Discover work.
+                <span> Define your future.</span>
+              </h1>
+
+              <p className="jc-home-description">
+                Find opportunities that match your skills, connect with
+                great companies, and take the next step in your career.
+              </p>
+
+              <form className="jc-home-search" onSubmit={searchJobs}>
+                <label className="jc-home-search-field">
+                  <i className="bi bi-search" />
+                  <input
+                    value={title}
+                    onChange={(event) => setTitle(event.target.value)}
+                    placeholder="Job title or keyword"
+                    aria-label="Job title or keyword"
+                  />
+                </label>
+
+                <span className="jc-search-divider" />
+
+                <label className="jc-home-search-field">
+                  <i className="bi bi-geo-alt" />
+                  <input
+                    value={location}
+                    onChange={(event) => setLocation(event.target.value)}
+                    placeholder="City or location"
+                    aria-label="City or location"
+                  />
+                </label>
+
+                <button type="submit" className="jc-home-search-btn">
+                  Search jobs <i className="bi bi-arrow-right" />
+                </button>
+              </form>
+
+              <div className="jc-home-trust">
+                <i className="bi bi-shield-check" />
+                Explore opportunities and manage applications in one place.
+              </div>
+            </div>
+
+            <div className="col-lg-5">
+              <div className="jc-home-visual">
+                <div className="jc-visual-glow" />
+                <div className="jc-visual-circle circle-one" />
+                <div className="jc-visual-circle circle-two" />
+
+                <div className="jc-visual-main-card">
+                  <div className="jc-visual-icon">
+                    <i className="bi bi-briefcase-fill" />
+                  </div>
+                  <span className="jc-visual-small">YOUR NEXT CHAPTER</span>
+                  <h3>Make your talent matter.</h3>
+                  <p>Great opportunities begin with one search.</p>
+                  <div className="jc-visual-progress">
+                    <span />
+                  </div>
+                  <div className="jc-visual-progress-label">
+                    <span>Career journey</span>
+                    <i className="bi bi-stars" />
+                  </div>
+                </div>
+
+                <div className="jc-floating-card jc-floating-top">
+                  <i className="bi bi-check-circle-fill" />
+                  New possibilities
+                </div>
+
+                <div className="jc-floating-card jc-floating-bottom">
+                  <i className="bi bi-graph-up-arrow" />
+                  Grow with confidence
                 </div>
               </div>
             </div>
           </div>
-        </section>
+        </div>
+      </section>
 
-        <section className="section-space">
-          <div className="container">
-            <div className="section-heading d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
-              <div>
-                <span className="eyebrow">Opportunities for you</span>
-                <h2 className="section-title mt-2 mb-0">Featured jobs</h2>
-                <p className="text-secondary mb-0 mt-2">Explore current roles from the JobConnect listings.</p>
-              </div>
-              <Link className="btn btn-outline-primary" to="/jobs">
-                Browse all jobs <i className="bi bi-arrow-right ms-1" />
-              </Link>
-            </div>
-            {loading && <div className="loading-state"><span className="spinner-border spinner-border-sm text-primary" /> Loading jobs…</div>}
-            {error && <div className="alert alert-warning" role="alert">{error}</div>}
-            {!loading && !error && featuredJobs.length === 0 && (
-              <div className="empty-state">
-                <i className="bi bi-briefcase" />
-                <h3 className="h5 mt-3">No featured jobs yet</h3>
-                <p className="text-secondary mb-0">Check all listings or come back soon for new opportunities.</p>
-              </div>
-            )}
-            {featuredJobs.length > 0 && (
-              <div className="row g-4">
-                {featuredJobs.map((job) => (
-                  <div className="col-md-6 col-xl-3" key={job.id}>
-                    <JobCard job={job} />
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </section>
-
-        <section className="career-banner">
-          <div className="container d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-4">
+      <section className="jc-home-featured">
+        <div className="container">
+          <div className="jc-featured-heading">
             <div>
-              <span className="eyebrow eyebrow-light">Make your next move</span>
-              <h2 className="section-title text-white mt-2 mb-2">Build a career that feels like yours.</h2>
-              <p className="text-white-50 mb-0">Save your applications and keep track of every opportunity in one place.</p>
+              <span className="jc-section-label">HANDPICKED OPPORTUNITIES</span>
+              <h2>Featured jobs</h2>
+              <p>Explore opportunities waiting for your next move.</p>
             </div>
-            <Link className="btn btn-light btn-lg text-primary fw-semibold flex-shrink-0" to="/register">
-              Get started <i className="bi bi-arrow-right ms-2" />
+
+            <Link to="/jobs" className="jc-view-all">
+              Explore all jobs <i className="bi bi-arrow-up-right" />
             </Link>
           </div>
-        </section>
+
+          {loading && (
+            <div className="loading-state">
+              <span className="spinner-border spinner-border-sm text-primary" />
+              {' '}Loading jobs...
+            </div>
+          )}
+
+          {error && (
+            <div className="alert alert-warning" role="alert">{error}</div>
+          )}
+
+          {!loading && !error && featuredJobs.length === 0 && (
+            <div className="jc-home-empty">
+              <i className="bi bi-briefcase" />
+              <h3>No featured jobs yet</h3>
+              <p>Browse all listings to discover available opportunities.</p>
+              <Link to="/jobs" className="jc-home-empty-link">
+                Browse jobs <i className="bi bi-arrow-right" />
+              </Link>
+            </div>
+          )}
+
+          {!loading && featuredJobs.length > 0 && (
+            <div className="row g-4">
+              {featuredJobs.map((job) => (
+                <div className="col-md-6 col-xl-3" key={job.id}>
+                  <JobCard job={job} />
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      <section className="jc-home-cta">
+        <div className="container">
+          <div className="jc-cta-inner">
+            <div>
+              <span>YOUR NEXT OPPORTUNITY IS OUT THERE</span>
+              <h2>Ready to make your next move?</h2>
+              <p>
+                Create your account, explore jobs, and keep your
+                applications organized with JobConnect.
+              </p>
+            </div>
+
+            <Link to="/register" className="jc-cta-button">
+              Get started <i className="bi bi-arrow-right" />
+            </Link>
+          </div>
+        </div>
+      </section>
     </main>
   );
 }

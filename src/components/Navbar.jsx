@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, NavLink, useNavigate, useLocation} from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 
 import {
   getNotifications,
@@ -38,7 +38,6 @@ function NotificationBell({ isAdmin }) {
     }
 
     loadNotifications();
-
     const interval = setInterval(loadNotifications, 30000);
 
     return () => {
@@ -73,42 +72,39 @@ function NotificationBell({ isAdmin }) {
   }
 
   return (
-    <div className="position-relative">
+    <div className="notification-wrapper">
       <button
-        className="btn btn-light position-relative"
+        className="notification-toggle"
         type="button"
         aria-label="Notifications"
+        aria-expanded={showNotifications}
         onClick={() => setShowNotifications(!showNotifications)}
       >
-        <i className="bi bi-bell fs-5" />
+        <i className="bi bi-bell" />
 
         {unreadCount > 0 && (
-          <span className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+          <span className="notification-count">
             {unreadCount}
           </span>
         )}
       </button>
 
       {showNotifications && (
-        <div
-          className="position-absolute end-0 bg-white border rounded shadow p-3 mt-2"
-          style={{
-            width: '320px',
-            zIndex: 1050,
-            maxHeight: '400px',
-            overflowY: 'auto',
-          }}
-        >
-          <h6 className="fw-bold mb-3">Notifications</h6>
+        <div className="notification-dropdown">
+          <div className="notification-header">
+            <h6>Notifications</h6>
+            <span>{unreadCount} unread</span>
+          </div>
 
           {notificationError && (
-            <p className="text-danger small">
+            <p className="text-danger small p-2">
               {notificationError}
             </p>
           )}
 
           {notifications.length === 0 && !notificationError ? (
-            <p className="text-muted small">
+            <p className="notification-empty">
+              <i className="bi bi-bell-slash" />
               No notifications yet.
             </p>
           ) : (
@@ -116,29 +112,38 @@ function NotificationBell({ isAdmin }) {
               <button
                 key={notification.id}
                 type="button"
-                className="d-block w-100 text-start border-0 rounded p-2 mb-2 bg-light"
+                className={`notification-item ${
+                  !notification.is_read ? 'unread' : ''
+                }`}
                 onClick={() => openNotification(notification)}
               >
-                <div className="small fw-semibold">
-                  {notification.message}
-                </div>
+                <i className="bi bi-bell notification-item-icon" />
 
-                {!notification.is_read && (
-                  <span className="badge bg-primary">New</span>
-                )}
+                <span>
+                  <span className="notification-message">
+                    {notification.message}
+                  </span>
+
+                  {!notification.is_read && (
+                    <span className="notification-new">NEW</span>
+                  )}
+                </span>
               </button>
             ))
           )}
 
           <button
-            className="btn btn-outline-primary btn-sm w-100 mt-2"
+            className="notification-view-all"
             type="button"
             onClick={() => {
               setShowNotifications(false);
-              navigate(isAdmin ? '/admin/applicants' : '/company/applicants');
+              navigate(
+                isAdmin ? '/admin/applicants' : '/company/applicants'
+              );
             }}
           >
             View Applicants
+            <i className="bi bi-arrow-right" />
           </button>
         </div>
       )}
@@ -146,12 +151,9 @@ function NotificationBell({ isAdmin }) {
   );
 }
 
-
 export default function Navbar({ user, onLogout }) {
   const [expanded, setExpanded] = useState(false);
-  const location = useLocation();
 
-  // Identify account type
   const isAdmin =
     user?.is_admin === true ||
     user?.role === 'admin';
@@ -166,58 +168,62 @@ export default function Navbar({ user, onLogout }) {
     );
 
   const showAdminBell =
-  user?.email?.toLowerCase() === 'radhiga@gmail.com' &&
-  isAdmin;
+    user?.email?.toLowerCase() === 'radhiga@gmail.com' &&
+    isAdmin;
 
   function closeMenu() {
     setExpanded(false);
   }
 
   const jobSeekerLinks = [
-    { to: '/dashboard', label: 'Dashboard' },
-    { to: '/applications', label: 'My Applications' },
-    { to: '/profile', label: 'Profile' },
+    { to: '/dashboard', label: 'Dashboard', icon: 'bi-grid' },
+    { to: '/applications', label: 'My Applications', icon: 'bi-file-earmark-text' },
+    { to: '/profile', label: 'Profile', icon: 'bi-person' },
   ];
 
   const companyLinks = [
-    { to: '/company-dashboard', label: 'Company Dashboard' },
-    { to: '/company/post-job', label: 'Post Job' },
-    { to: '/company/my-jobs', label: 'My Jobs' },
-    { to: '/company/applicants', label: 'Applicants' },
-    { to: '/company/profile', label: 'Company Profile' },
+    { to: '/company-dashboard', label: 'Company Dashboard', icon: 'bi-speedometer2' },
+    { to: '/company/post-job', label: 'Post Job', icon: 'bi-plus-circle' },
+    { to: '/company/my-jobs', label: 'My Jobs', icon: 'bi-briefcase' },
+    { to: '/company/applicants', label: 'Applicants', icon: 'bi-people' },
+    { to: '/company/profile', label: 'Company Profile', icon: 'bi-building' },
   ];
 
   const activeLinks = user
-  ? isAdmin
-    ? jobSeekerLinks
-    : isCompany
-      ? companyLinks
-      : jobSeekerLinks
-  : [];
+    ? isAdmin
+      ? jobSeekerLinks
+      : isCompany
+        ? companyLinks
+        : jobSeekerLinks
+    : [];
+
+  const navClass = ({ isActive }) =>
+    `nav-link jc-nav-link ${isActive ? 'active' : ''}`;
 
   return (
-    <nav className="navbar navbar-expand-lg navbar-light bg-white border-bottom sticky-top">
+    <nav className="navbar navbar-expand-lg jc-navbar sticky-top">
       <div className="container">
+
         <Link
-          className="navbar-brand fw-bold text-primary d-flex align-items-center gap-2"
+          className="navbar-brand jc-brand"
           to="/"
           onClick={closeMenu}
         >
           <span className="brand-mark">
             <i className="bi bi-briefcase-fill" />
           </span>
-          JobConnect
+          <span>JobConnect</span>
         </Link>
 
         <button
           aria-controls="jobconnect-navbar"
           aria-expanded={expanded}
           aria-label="Toggle navigation"
-          className="navbar-toggler"
+          className="navbar-toggler jc-toggler"
           onClick={() => setExpanded(!expanded)}
           type="button"
         >
-          <span className="navbar-toggler-icon" />
+          <i className={`bi ${expanded ? 'bi-x-lg' : 'bi-list'}`} />
         </button>
 
         <div
@@ -226,29 +232,13 @@ export default function Navbar({ user, onLogout }) {
           }`}
           id="jobconnect-navbar"
         >
-          <div className="navbar-nav mx-auto gap-lg-2">
-            <NavLink
-              to="/"
-              end
-              onClick={closeMenu}
-              className={({ isActive }) =>
-                `nav-link px-lg-3 ${
-                  isActive ? 'active fw-semibold text-primary' : ''
-                }`
-              }
-            >
+          <div className="navbar-nav mx-auto jc-nav-menu">
+
+            <NavLink to="/" end onClick={closeMenu} className={navClass}>
               Home
             </NavLink>
 
-            <NavLink
-              to="/jobs"
-              onClick={closeMenu}
-              className={({ isActive }) =>
-                `nav-link px-lg-3 ${
-                  isActive ? 'active fw-semibold text-primary' : ''
-                }`
-              }
-            >
+            <NavLink to="/jobs" onClick={closeMenu} className={navClass}>
               Jobs
             </NavLink>
 
@@ -257,11 +247,7 @@ export default function Navbar({ user, onLogout }) {
                 key={item.to}
                 to={item.to}
                 onClick={closeMenu}
-                className={({ isActive }) =>
-                  `nav-link px-lg-3 ${
-                    isActive ? 'active fw-semibold text-primary' : ''
-                  }`
-                }
+                className={navClass}
               >
                 {item.label}
               </NavLink>
@@ -271,42 +257,42 @@ export default function Navbar({ user, onLogout }) {
               <NavLink
                 to="/admin/applicants"
                 onClick={closeMenu}
-                className={({ isActive }) =>
-                  `nav-link px-lg-3 ${
-                    isActive ? 'active fw-semibold text-primary' : ''
-                  }`
-                }
+                className={navClass}
               >
                 Admin Applicants
               </NavLink>
             )}
           </div>
 
-          <div className="d-flex flex-column flex-lg-row align-items-lg-center gap-2 py-3 py-lg-0">
+          <div className="jc-nav-actions">
+
             {user ? (
               <>
                 {showAdminBell && (
                   <NotificationBell isAdmin={true} />
                 )}
-                <span className="navbar-text me-lg-2">
+
+                <span className="jc-user-greeting">
+                  <i className="bi bi-person-circle" />
                   Hi, {user.username || user.email}
                 </span>
 
                 <button
-                  className="btn btn-outline-primary btn-sm px-3"
+                  className="jc-logout-btn"
                   onClick={() => {
                     closeMenu();
                     onLogout();
                   }}
                   type="button"
                 >
+                  <i className="bi bi-box-arrow-right me-2" />
                   Sign out
                 </button>
               </>
             ) : (
               <>
                 <Link
-                  className="btn btn-link text-decoration-none"
+                  className="jc-login-btn"
                   onClick={closeMenu}
                   to="/login"
                 >
@@ -314,14 +300,16 @@ export default function Navbar({ user, onLogout }) {
                 </Link>
 
                 <Link
-                  className="btn btn-primary px-4"
+                  className="jc-register-btn"
                   onClick={closeMenu}
                   to="/register"
                 >
                   Create account
+                  <i className="bi bi-arrow-right ms-2" />
                 </Link>
               </>
             )}
+
           </div>
         </div>
       </div>
