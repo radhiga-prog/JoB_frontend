@@ -69,7 +69,7 @@ function NotificationBell({ isAdmin }) {
     }
 
     setShowNotifications(false);
-    navigate('/admin/applicants');
+    navigate(isAdmin ? '/admin/applicants' : '/company/applicants');
   }
 
   return (
@@ -166,7 +166,8 @@ export default function Navbar({ user, onLogout }) {
     );
 
   const showAdminBell =
-    isAdmin && location.pathname.startsWith('/admin');
+  user?.email?.toLowerCase() === 'radhiga@gmail.com' &&
+  isAdmin;
 
   function closeMenu() {
     setExpanded(false);
@@ -188,7 +189,7 @@ export default function Navbar({ user, onLogout }) {
 
   const activeLinks = user
   ? isAdmin
-    ? []
+    ? jobSeekerLinks
     : isCompany
       ? companyLinks
       : jobSeekerLinks
@@ -284,8 +285,9 @@ export default function Navbar({ user, onLogout }) {
           <div className="d-flex flex-column flex-lg-row align-items-lg-center gap-2 py-3 py-lg-0">
             {user ? (
               <>
-                {showAdminBell && <NotificationBell isAdmin={true} />}
-
+                {showAdminBell && (
+                  <NotificationBell isAdmin={true} />
+                )}
                 <span className="navbar-text me-lg-2">
                   Hi, {user.username || user.email}
                 </span>
