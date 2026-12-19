@@ -54,127 +54,151 @@ export default function PostJob() {
   }
 
   return (
-    <div className="container jc-post-page py-5">
-      <div className="jc-post-header">
-        <span className="jc-post-eyebrow">COMPANY PORTAL</span>
-        <h2>Post a New Job</h2>
-        <p>Find the right talent for your company.</p>
-      </div>
+    <main className="jc-post-page">
+      <div className="container py-4 py-lg-5">
 
-      <div className="jc-post-card">
-        <div className="jc-post-card-header">
+        <section className="jc-post-hero">
           <div>
-            <h4>Job Information</h4>
-            <p>Enter the details of the opportunity.</p>
+            <span className="jc-post-eyebrow">EMPLOYER WORKSPACE</span>
+            <h1>Post a New Job</h1>
+            <p>
+              Connect with talented candidates and find the right
+              person for your team.
+            </p>
           </div>
-          <div className="jc-post-icon">+</div>
-        </div>
 
-        {error && (
-          <div className="jc-post-error">
-            <strong>Unable to post job</strong>
-            <pre>{error}</pre>
-          </div>
-        )}
+          <div className="jc-post-hero-icon">＋</div>
+        </section>
 
-        <form onSubmit={handleSubmit}>
-          <div className="row g-4">
-            <div className="col-md-6">
-              <label className="jc-post-label">Job Title *</label>
-              <input
-                className="form-control jc-post-input"
-                name="title"
-                placeholder="e.g. Python Developer"
-                value={form.title}
-                onChange={handleChange}
-                required
-              />
+        <section className="jc-post-card">
+
+          <div className="jc-post-card-header">
+            <div>
+              <span className="jc-post-section-label">NEW OPPORTUNITY</span>
+              <h2>Job Information</h2>
+              <p>Complete the details below to publish your opportunity.</p>
             </div>
 
-            <div className="col-md-6">
-              <label className="jc-post-label">Location *</label>
-              <input
-                className="form-control jc-post-input"
-                name="location"
-                placeholder="e.g. Coimbatore"
-                value={form.location}
-                onChange={handleChange}
-                required
-              />
+            <div className="jc-post-icon">✦</div>
+          </div>
+
+          {error && (
+            <div className="jc-post-error">
+              <strong>Unable to post job</strong>
+              <pre>{error}</pre>
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit}>
+            <div className="jc-post-form-grid">
+
+              <div className="jc-post-field">
+                <label htmlFor="title">Job Title <span>*</span></label>
+                <input
+                  id="title"
+                  className="jc-post-input"
+                  name="title"
+                  placeholder="e.g. Python Developer"
+                  value={form.title}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
+
+              <div className="jc-post-field">
+                <label htmlFor="location">Location <span>*</span></label>
+                <input
+                  id="location"
+                  className="jc-post-input"
+                  name="location"
+                  placeholder="e.g. Coimbatore"
+                  value={form.location}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
+
+              <div className="jc-post-field">
+                <label htmlFor="employment_type">Employment Type</label>
+                <select
+                  id="employment_type"
+                  className="jc-post-input"
+                  name="employment_type"
+                  value={form.employment_type}
+                  onChange={handleChange}
+                >
+                  <option>Full-time</option>
+                  <option>Part-time</option>
+                  <option>Contract</option>
+                  <option>Internship</option>
+                </select>
+              </div>
+
+              <div className="jc-post-field">
+                <label htmlFor="salary_range">Salary Range</label>
+                <input
+                  id="salary_range"
+                  className="jc-post-input"
+                  name="salary_range"
+                  placeholder="e.g. ₹3 - 5 LPA"
+                  value={form.salary_range}
+                  onChange={handleChange}
+                />
+              </div>
+
+              <div className="jc-post-field full">
+                <label htmlFor="description">
+                  Job Description <span>*</span>
+                </label>
+                <textarea
+                  id="description"
+                  className="jc-post-input"
+                  name="description"
+                  placeholder="Describe the job role and responsibilities..."
+                  value={form.description}
+                  onChange={handleChange}
+                  required
+                  rows="5"
+                />
+              </div>
+
+              <div className="jc-post-field full">
+                <label htmlFor="requirements">Requirements</label>
+                <textarea
+                  id="requirements"
+                  className="jc-post-input"
+                  name="requirements"
+                  placeholder="Mention skills, qualifications and experience..."
+                  value={form.requirements}
+                  onChange={handleChange}
+                  rows="4"
+                />
+              </div>
+
             </div>
 
-            <div className="col-md-6">
-              <label className="jc-post-label">Employment Type</label>
-              <select
-                className="form-select jc-post-input"
-                name="employment_type"
-                value={form.employment_type}
-                onChange={handleChange}
+            <div className="jc-post-actions">
+              <button
+                type="button"
+                className="jc-post-cancel"
+                onClick={() => navigate('/company/dashboard')}
+                disabled={loading}
               >
-                <option>Full-time</option>
-                <option>Part-time</option>
-                <option>Contract</option>
-                <option>Internship</option>
-              </select>
+                Cancel
+              </button>
+
+              <button
+                type="submit"
+                className="jc-post-submit"
+                disabled={loading}
+              >
+                {loading ? 'Posting...' : 'Publish Job →'}
+              </button>
             </div>
+          </form>
+        </section>
 
-            <div className="col-md-6">
-              <label className="jc-post-label">Salary Range</label>
-              <input
-                className="form-control jc-post-input"
-                name="salary_range"
-                placeholder="e.g. ₹3 - 5 LPA"
-                value={form.salary_range}
-                onChange={handleChange}
-              />
-            </div>
-
-            <div className="col-12">
-              <label className="jc-post-label">Job Description *</label>
-              <textarea
-                className="form-control jc-post-input jc-post-textarea"
-                name="description"
-                placeholder="Describe the job role and responsibilities..."
-                value={form.description}
-                onChange={handleChange}
-                required
-                rows="5"
-              />
-            </div>
-
-            <div className="col-12">
-              <label className="jc-post-label">Requirements</label>
-              <textarea
-                className="form-control jc-post-input jc-post-textarea"
-                name="requirements"
-                placeholder="Mention skills, qualifications and experience..."
-                value={form.requirements}
-                onChange={handleChange}
-                rows="4"
-              />
-            </div>
-          </div>
-
-          <div className="jc-post-actions">
-            <button
-              type="button"
-              className="jc-post-cancel"
-              onClick={() => navigate('/company/dashboard')}
-              disabled={loading}
-            >
-              Cancel
-            </button>
-
-            <button
-              type="submit"
-              className="jc-post-submit"
-              disabled={loading}
-            >
-              {loading ? 'Posting...' : 'Publish Job →'}
-            </button>
-          </div>
-        </form>
       </div>
-    </div>
+    </main>
   );
 }

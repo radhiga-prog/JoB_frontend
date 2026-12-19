@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -48,14 +49,13 @@ export default function Dashboard({ user }) {
   return (
     <main className="jc-dashboard-page">
       <div className="container py-5">
-
         <section className="jc-dashboard-hero">
           <div className="jc-dashboard-hero-content">
             <span className="jc-dashboard-eyebrow">
-              YOUR CAREER SPACE
+              <i className="bi bi-stars" /> YOUR CAREER SPACE
             </span>
 
-            <h1>Welcome back, {displayName}!</h1>
+            <h1>Welcome back, <span>{displayName}!</span></h1>
 
             <p>
               Your career journey starts here. Track applications,
@@ -94,11 +94,13 @@ export default function Dashboard({ user }) {
           <>
             <div className="jc-dashboard-section-heading">
               <div>
-                <span className="jc-dashboard-section-label">
-                  OVERVIEW
-                </span>
+                <span className="jc-dashboard-section-label">OVERVIEW</span>
                 <h2>Your application insights</h2>
+                <p>A quick look at your job search progress.</p>
               </div>
+              <Link to="/applications" className="jc-dashboard-heading-link">
+                View all <i className="bi bi-arrow-right" />
+              </Link>
             </div>
 
             <div className="row g-4 mb-5">
@@ -144,10 +146,9 @@ export default function Dashboard({ user }) {
 
             <div className="jc-dashboard-section-heading">
               <div>
-                <span className="jc-dashboard-section-label">
-                  YOUR SPACE
-                </span>
+                <span className="jc-dashboard-section-label">YOUR SPACE</span>
                 <h2>Manage your career</h2>
+                <p>Stay organized and keep your profile updated.</p>
               </div>
             </div>
 
@@ -179,10 +180,7 @@ export default function Dashboard({ user }) {
                       : 'Your applications will appear here after you apply for a role.'}
                   </p>
 
-                  <Link
-                    className="jc-dashboard-link"
-                    to="/applications"
-                  >
+                  <Link className="jc-dashboard-link" to="/applications">
                     View my applications
                     <i className="bi bi-arrow-right" />
                   </Link>

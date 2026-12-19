@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -38,15 +37,19 @@ export default function MyApplications() {
       <div className="container py-5">
 
         <section className="jc-applications-hero">
-          <div>
+          <div className="jc-applications-hero-content">
             <span className="jc-applications-eyebrow">
-              YOUR JOB SEARCH
+              <i className="bi bi-stars" /> YOUR CAREER JOURNEY
             </span>
-            <h1>My applications</h1>
+            <h1>My <span>Applications</span></h1>
             <p>
-              Track your applications, check their latest status,
-              and stay updated on your career opportunities.
+              Keep track of your job applications, follow every update,
+              and stay connected with your career opportunities.
             </p>
+            <div className="jc-applications-hero-note">
+              <i className="bi bi-check-circle-fill" />
+              Your job search progress, all in one place.
+            </div>
           </div>
 
           <div className="jc-applications-hero-icon">
@@ -58,11 +61,16 @@ export default function MyApplications() {
           <div>
             <span>APPLICATION TRACKER</span>
             <h2>Your submitted applications</h2>
+            <p>Check the latest updates from companies.</p>
           </div>
+
           {!loading && !error && (
             <div className="jc-applications-count">
-              <i className="bi bi-send me-2" />
-              {applications.length} applications
+              <i className="bi bi-send" />
+              <div>
+                <strong>{applications.length}</strong>
+                <span>{applications.length === 1 ? 'Application' : 'Applications'}</span>
+              </div>
             </div>
           )}
         </div>
@@ -93,6 +101,7 @@ export default function MyApplications() {
             <Link className="jc-applications-explore" to="/jobs">
               <i className="bi bi-search me-2" />
               Explore jobs
+              <i className="bi bi-arrow-right ms-2" />
             </Link>
           </div>
         )}

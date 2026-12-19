@@ -60,16 +60,32 @@ export default function JobList() {
   return (
     <main className="jc-jobs-page">
       <section className="jc-jobs-hero">
-        <div className="container">
-          <span className="jc-jobs-eyebrow">
-            <i className="bi bi-stars" /> FIND YOUR NEXT OPPORTUNITY
-          </span>
-          <h1>Explore opportunities.</h1>
-          <p>
-            Discover roles that match your skills, interests, and career goals.
-          </p>
-          <div className="jc-jobs-hero-icon">
-            <i className="bi bi-briefcase-fill" />
+        <div className="container jc-jobs-hero-inner">
+          <div className="jc-jobs-hero-content">
+            <span className="jc-jobs-eyebrow">
+              <i className="bi bi-stars" /> YOUR NEXT CAREER MOVE STARTS HERE
+            </span>
+            <h1>Find a job that moves you <span>forward.</span></h1>
+            <p>
+              Explore opportunities, discover great companies, and take the
+              next step in your professional journey.
+            </p>
+            <div className="jc-jobs-hero-points">
+              <span><i className="bi bi-check-circle-fill" /> Explore opportunities</span>
+              <span><i className="bi bi-check-circle-fill" /> Find your perfect role</span>
+            </div>
+          </div>
+          <div className="jc-jobs-hero-art">
+            <div className="jc-jobs-art-circle">
+              <i className="bi bi-briefcase-fill" />
+            </div>
+            <div className="jc-jobs-art-card">
+              <i className="bi bi-search" />
+              <div>
+                <strong>New opportunities</strong>
+                <span>Waiting to be discovered</span>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -79,10 +95,13 @@ export default function JobList() {
           <form className="jc-jobs-filter" onSubmit={submitSearch}>
             <div className="jc-jobs-filter-heading">
               <div>
-                <span>SEARCH JOBS</span>
-                <h2>Find the right role</h2>
+                <span>JOB SEARCH</span>
+                <h2>Find your next opportunity</h2>
+                <p>Search by role, location or employment type.</p>
               </div>
-              <i className="bi bi-sliders" />
+              <div className="jc-jobs-filter-icon">
+                <i className="bi bi-sliders" />
+              </div>
             </div>
 
             <div className="row g-3 align-items-end">
@@ -133,7 +152,7 @@ export default function JobList() {
 
               <div className="col-lg-2 col-md-6 d-grid">
                 <button className="jc-jobs-search-btn" type="submit">
-                  <i className="bi bi-search" /> Search
+                  <i className="bi bi-search" /> Search jobs
                 </button>
               </div>
             </div>
@@ -149,13 +168,14 @@ export default function JobList() {
 
           <div className="jc-jobs-results-heading">
             <div>
-              <span>YOUR CAREER JOURNEY</span>
-              <h2>Available opportunities</h2>
+              <span>EXPLORE CAREER OPTIONS</span>
+              <h2>Available jobs</h2>
+              <p>Discover roles from companies looking for talent like you.</p>
             </div>
             {!loading && !error && (
               <div className="jc-jobs-count">
                 <strong>{jobs.length}</strong>
-                <span>{jobs.length === 1 ? 'job found' : 'jobs found'}</span>
+                <span>{jobs.length === 1 ? 'job available' : 'jobs available'}</span>
               </div>
             )}
           </div>

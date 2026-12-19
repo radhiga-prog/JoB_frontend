@@ -12,7 +12,6 @@ export default function Login({ onLogin }) {
 
   async function handleSubmit(event) {
     event.preventDefault();
-
     setError('');
 
     if (!email.trim() || !password) {
@@ -32,9 +31,6 @@ export default function Login({ onLogin }) {
         onLogin(user);
       }
 
-      // Redirect based on user role
-      
-      // Redirect based on user role
       if (user.is_admin === true || user.role === 'admin') {
         navigate('/admin/applicants', { replace: true });
       } else if (user.is_company === true || user.role === 'company') {
@@ -42,7 +38,6 @@ export default function Login({ onLogin }) {
       } else {
         navigate('/dashboard', { replace: true });
       }
-
     } catch (requestError) {
       console.error('Login failed:', requestError);
       setError(getApiError(requestError));
@@ -54,19 +49,18 @@ export default function Login({ onLogin }) {
   return (
     <main className="auth-page">
       <section className="auth-card">
-
         <div className="auth-icon">
           <i className="bi bi-person-check" />
         </div>
 
-        <span className="eyebrow">Welcome back</span>
+        <span className="eyebrow">WELCOME BACK</span>
 
         <h1 className="h2 mt-2">
-          Log in to JobConnect
+          Welcome to JobConnect
         </h1>
 
         <p className="text-secondary mb-4">
-          Login to manage your JobConnect account.
+          Sign in to discover opportunities and manage your career.
         </p>
 
         {error && (
@@ -77,10 +71,7 @@ export default function Login({ onLogin }) {
 
         <form onSubmit={handleSubmit}>
           <div className="mb-3">
-            <label
-              className="form-label"
-              htmlFor="login-email"
-            >
+            <label className="form-label" htmlFor="login-email">
               Email address
             </label>
 
@@ -97,10 +88,7 @@ export default function Login({ onLogin }) {
           </div>
 
           <div className="mb-4">
-            <label
-              className="form-label"
-              htmlFor="login-password"
-            >
+            <label className="form-label" htmlFor="login-password">
               Password
             </label>
 
@@ -121,7 +109,7 @@ export default function Login({ onLogin }) {
             disabled={submitting}
             type="submit"
           >
-            {submitting ? 'Signing in...' : 'Log in'}
+            {submitting ? 'Signing in...' : 'Sign in to JobConnect'}
           </button>
         </form>
 
@@ -129,7 +117,6 @@ export default function Login({ onLogin }) {
           New to JobConnect?{' '}
           <Link to="/register">Create an account</Link>
         </p>
-
       </section>
     </main>
   );

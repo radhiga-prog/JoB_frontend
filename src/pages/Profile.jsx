@@ -70,14 +70,18 @@ export default function Profile() {
       <div className="container py-5">
 
         <section className="jc-profile-hero">
-          <div>
-            <span>YOUR PROFESSIONAL IDENTITY</span>
+          <div className="jc-profile-hero-content">
+            <span className="jc-profile-eyebrow">
+              <i className="bi bi-stars me-2" />
+              YOUR PROFESSIONAL IDENTITY
+            </span>
             <h1>My Profile</h1>
             <p>
               Build your professional identity and keep your details
               updated to help employers discover you.
             </p>
           </div>
+
           <div className="jc-profile-hero-icon">
             <i className="bi bi-person-vcard" />
           </div>
@@ -103,12 +107,15 @@ export default function Profile() {
               <div className="jc-profile-avatar">
                 <i className="bi bi-person-fill" />
               </div>
-              <div>
+              <div className="jc-profile-user-details">
                 <h2>
                   {profile.first_name || profile.username || 'Your profile'}
                 </h2>
                 <p>{profile.email}</p>
-                <span>Job seeker profile</span>
+                <span>
+                  <i className="bi bi-patch-check-fill me-1" />
+                  Job seeker profile
+                </span>
               </div>
             </div>
 
@@ -120,7 +127,9 @@ export default function Profile() {
             )}
 
             <div className="jc-profile-section-title">
-              <i className="bi bi-person-lines-fill" />
+              <div className="jc-profile-section-icon">
+                <i className="bi bi-person-lines-fill" />
+              </div>
               <div>
                 <h3>Personal information</h3>
                 <p>Update your basic account details.</p>

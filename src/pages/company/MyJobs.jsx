@@ -58,106 +58,143 @@ export default function MyJobs() {
 
   if (loading) {
     return (
-      <div className="container jc-myjobs-loading">
-        <div className="jc-myjobs-spinner"></div>
-        <p>Loading your job postings...</p>
-      </div>
+      <main className="jc-myjobs-page">
+        <div className="jc-myjobs-loading">
+          <div className="jc-myjobs-spinner"></div>
+          <p>Loading your job postings...</p>
+        </div>
+      </main>
     );
   }
 
   return (
-    <div className="container jc-myjobs-page py-5">
-      <div className="jc-myjobs-header">
-        <div>
-          <span className="jc-myjobs-eyebrow">COMPANY PORTAL</span>
-          <h2>My Posted Jobs</h2>
-          <p>Manage and track your company job postings.</p>
-        </div>
+    <main className="jc-myjobs-page">
+      <div className="container py-4 py-lg-5">
 
-        <button
-          className="jc-myjobs-add"
-          onClick={() => navigate('/company/post-job')}
-        >
-          + Post New Job
-        </button>
-      </div>
+        <section className="jc-myjobs-hero">
+          <div>
+            <span className="jc-myjobs-eyebrow">EMPLOYER WORKSPACE</span>
+            <h1>My Posted Jobs</h1>
+            <p>
+              Manage your opportunities and keep track of your
+              company's job postings.
+            </p>
+          </div>
 
-      <div className="jc-myjobs-summary">
-        <div className="jc-myjobs-summary-icon">▤</div>
-        <div>
-          <span>Total Posted Jobs</span>
-          <h3>{jobs.length}</h3>
-        </div>
-      </div>
-
-      {error && (
-        <div className="jc-myjobs-error">
-          <strong>Unable to load jobs</strong>
-          <p>{error}</p>
-        </div>
-      )}
-
-      {!error && jobs.length === 0 && (
-        <div className="jc-myjobs-empty">
-          <div className="jc-myjobs-empty-icon">▤</div>
-          <h4>No jobs posted yet</h4>
-          <p>Start hiring by publishing your first job opportunity.</p>
           <button
             className="jc-myjobs-add"
             onClick={() => navigate('/company/post-job')}
           >
-            Post Your First Job
+            <span>＋</span> Post New Job
           </button>
-        </div>
-      )}
+        </section>
 
-      {!error && jobs.length > 0 && (
-        <div className="row g-4 mt-2">
-          {jobs.map(job => (
-            <div className="col-lg-6" key={job.id}>
-              <div className="jc-myjobs-card">
-                <div className="jc-myjobs-card-top">
-                  <div className="jc-myjobs-job-icon">
-                    {job.title?.charAt(0)?.toUpperCase() || 'J'}
-                  </div>
-                  <span className="jc-myjobs-tag">
-                    {job.employment_type || 'Job'}
-                  </span>
-                </div>
+        <section className="jc-myjobs-summary">
+          <div className="jc-myjobs-summary-icon">▣</div>
+          <div>
+            <span>Total Posted Jobs</span>
+            <h2>{jobs.length}</h2>
+          </div>
+        </section>
 
-                <h4>{job.title}</h4>
-                <p className="jc-myjobs-company">
-                  {job.company_name || 'Your Company'}
-                </p>
+        {error && (
+          <div className="jc-myjobs-error">
+            <strong>Unable to load jobs</strong>
+            <p>{error}</p>
+          </div>
+        )}
 
-                <div className="jc-myjobs-details">
-                  <span>📍 {job.location || 'Location not specified'}</span>
-                  <span>💼 {job.employment_type || 'Not specified'}</span>
-                  {job.salary_range && (
-                    <span>💰 {job.salary_range}</span>
-                  )}
-                </div>
+        {!error && jobs.length === 0 && (
+          <section className="jc-myjobs-empty">
+            <div className="jc-myjobs-empty-icon">▣</div>
+            <h2>No jobs posted yet</h2>
+            <p>
+              Start hiring by publishing your first job opportunity.
+            </p>
 
-                <div className="jc-myjobs-card-actions">
-                  <button
-                    className="jc-myjobs-edit"
-                    onClick={() => navigate(`/company/edit-job/${job.id}`)}
-                  >
-                    Edit Job
-                  </button>
+            <button
+              className="jc-myjobs-add"
+              onClick={() => navigate('/company/post-job')}
+            >
+              Post Your First Job →
+            </button>
+          </section>
+        )}
 
-                  <button
-                    className="jc-myjobs-delete"
-                    onClick={() => deleteJob(job.id)}
-                  >
-                    Delete
-                  </button>
-                </div>
+        {!error && jobs.length > 0 && (
+          <>
+            <div className="jc-myjobs-section-heading">
+              <div>
+                <h2>Your Opportunities</h2>
+                <p>All jobs posted by your company.</p>
               </div>
+              <span>{jobs.length} Jobs</span>
             </div>
-          ))}
-        </div>
-      )}
-    </div>
+
+            <div className="row g-4">
+              {jobs.map(job => (
+                <div className="col-lg-6" key={job.id}>
+                  <article className="jc-myjobs-card">
+
+                    <div className="jc-myjobs-card-top">
+                      <div className="jc-myjobs-job-icon">
+                        {job.title?.charAt(0)?.toUpperCase() || 'J'}
+                      </div>
+
+                      <span className="jc-myjobs-tag">
+                        {job.employment_type || 'Job'}
+                      </span>
+                    </div>
+
+                    <h3>{job.title}</h3>
+
+                    <p className="jc-myjobs-company">
+                      {job.company_name || 'Your Company'}
+                    </p>
+
+                    <div className="jc-myjobs-details">
+                      <span>
+                        <b>Location</b>
+                        {job.location || 'Not specified'}
+                      </span>
+
+                      <span>
+                        <b>Employment</b>
+                        {job.employment_type || 'Not specified'}
+                      </span>
+
+                      {job.salary_range && (
+                        <span>
+                          <b>Salary</b>
+                          {job.salary_range}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="jc-myjobs-card-actions">
+                      <button
+                        className="jc-myjobs-edit"
+                        onClick={() => navigate(`/company/edit-job/${job.id}`)}
+                      >
+                        Edit Job
+                      </button>
+
+                      <button
+                        className="jc-myjobs-delete"
+                        onClick={() => deleteJob(job.id)}
+                      >
+                        Delete
+                      </button>
+                    </div>
+
+                  </article>
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+
+      </div>
+    </main>
   );
 }

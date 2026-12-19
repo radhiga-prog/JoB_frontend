@@ -4,28 +4,24 @@ export default function Footer() {
   return (
     <footer className="site-footer mt-auto">
       <div className="container py-5">
-        <div className="row g-5">
+        <div className="row g-4 footer-main">
 
-          {/* Brand */}
           <div className="col-lg-5 col-md-12">
             <Link className="footer-brand" to="/">
               <i className="bi bi-briefcase-fill me-2" />
               JobConnect
             </Link>
 
-            <p className="footer-copy mt-3 mb-0">
+            <p className="footer-copy mt-3">
               A clearer path to your next opportunity.
               Discover work that fits your skills and ambitions.
             </p>
 
-            <div className="footer-social mt-4">
-              <span className="footer-social-label">
-                Your career journey starts here.
-              </span>
-            </div>
+            <p className="footer-tagline mt-3 mb-0">
+              Your career journey starts here.
+            </p>
           </div>
 
-          {/* Explore */}
           <div className="col-lg-3 col-md-6">
             <h2 className="footer-heading">Explore</h2>
 
@@ -47,7 +43,6 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* About */}
           <div className="col-lg-4 col-md-6">
             <h2 className="footer-heading">About JobConnect</h2>
 
@@ -67,10 +62,7 @@ export default function Footer() {
 
         </div>
 
-        {/* Bottom */}
-        <div className="footer-bottom mt-5 pt-4 d-flex
-          flex-column flex-md-row justify-content-between gap-3">
-
+        <div className="footer-bottom mt-5 pt-4">
           <span>
             © {new Date().getFullYear()} JobConnect. All rights reserved.
           </span>
@@ -78,7 +70,6 @@ export default function Footer() {
           <span>
             Find a role where you can do your best work.
           </span>
-
         </div>
       </div>
     </footer>

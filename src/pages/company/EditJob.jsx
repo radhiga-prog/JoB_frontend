@@ -1,7 +1,12 @@
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import api, { getApiError, getJobById } from '../../services/api.js';
 
 export default function EditJob() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+
   const [job, setJob] = useState({
     title: '',
     location: '',
@@ -11,16 +16,69 @@ export default function EditJob() {
     requirements: '',
   });
 
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    async function loadJob() {
+      try {
+        setLoading(true);
+        setError('');
+
+        const data = await getJobById(id);
+
+        setJob({
+          title: data.title || '',
+          location: data.location || '',
+          employment_type: data.employment_type || 'Full-time',
+          salary_range: data.salary_range || '',
+          description: data.description || '',
+          requirements: data.requirements || '',
+        });
+      } catch (err) {
+        setError(getApiError(err));
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    if (id) loadJob();
+  }, [id]);
+
   function handleChange(e) {
-    setJob({
-      ...job,
-      [e.target.name]: e.target.value,
-    });
+    const { name, value } = e.target;
+
+    setJob((previous) => ({
+      ...previous,
+      [name]: value,
+    }));
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
-    alert('Job updated successfully!');
+
+    try {
+      setSaving(true);
+      setError('');
+
+      await api.patch(`/jobs/${id}/`, job);
+
+      alert('Job updated successfully!');
+      navigate('/company/my-jobs');
+    } catch (err) {
+      setError(getApiError(err));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  if (loading) {
+    return (
+      <div className="container py-5 text-center">
+        Loading job details...
+      </div>
+    );
   }
 
   return (
@@ -40,6 +98,12 @@ export default function EditJob() {
           <div className="jc-edit-icon">✎</div>
         </div>
 
+        {error && (
+          <div className="alert alert-danger" role="alert">
+            {error}
+          </div>
+        )}
+
         <form onSubmit={handleSubmit}>
           <div className="row g-4">
             {Object.keys(job).map((field) => (
@@ -52,7 +116,7 @@ export default function EditJob() {
                 key={field}
               >
                 <label className="jc-edit-label">
-                  {field.replace('_', ' ').replace(/\b\w/g, char =>
+                  {field.replace('_', ' ').replace(/\b\w/g, (char) =>
                     char.toUpperCase()
                   )}
                   {['title', 'location', 'description'].includes(field) && ' *'}
@@ -98,13 +162,18 @@ export default function EditJob() {
             <button
               type="button"
               className="jc-edit-cancel"
-              onClick={() => window.history.back()}
+              onClick={() => navigate('/company/my-jobs')}
+              disabled={saving}
             >
               Cancel
             </button>
 
-            <button type="submit" className="jc-edit-submit">
-              Update Job →
+            <button
+              type="submit"
+              className="jc-edit-submit"
+              disabled={saving}
+            >
+              {saving ? 'Updating...' : 'Update Job →'}
             </button>
           </div>
         </form>

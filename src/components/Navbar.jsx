@@ -176,17 +176,17 @@ export default function Navbar({ user, onLogout }) {
   }
 
   const jobSeekerLinks = [
-    { to: '/dashboard', label: 'Dashboard', icon: 'bi-grid' },
-    { to: '/applications', label: 'My Applications', icon: 'bi-file-earmark-text' },
-    { to: '/profile', label: 'Profile', icon: 'bi-person' },
+    { to: '/dashboard', label: 'Dashboard' },
+    { to: '/applications', label: 'My Applications' },
+    { to: '/profile', label: 'Profile' },
   ];
 
   const companyLinks = [
-    { to: '/company-dashboard', label: 'Company Dashboard', icon: 'bi-speedometer2' },
-    { to: '/company/post-job', label: 'Post Job', icon: 'bi-plus-circle' },
-    { to: '/company/my-jobs', label: 'My Jobs', icon: 'bi-briefcase' },
-    { to: '/company/applicants', label: 'Applicants', icon: 'bi-people' },
-    { to: '/company/profile', label: 'Company Profile', icon: 'bi-building' },
+    { to: '/company-dashboard', label: 'Company Dashboard' },
+    { to: '/company/post-job', label: 'Post Job' },
+    { to: '/company/my-jobs', label: 'My Jobs' },
+    { to: '/company/applicants', label: 'Applicants' },
+    { to: '/company/profile', label: 'Company Profile' },
   ];
 
   const activeLinks = user
