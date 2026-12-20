@@ -273,8 +273,10 @@ export default function Navbar({ user, onLogout }) {
                 )}
 
                 <span className="jc-user-greeting">
-                  <i className="bi bi-person-circle" />
+                <i className="bi bi-person-circle" />
+                <span style={{ color: "#000000" }}>
                   Hi, {user.username || user.email}
+                </span>
                 </span>
 
                 <button
